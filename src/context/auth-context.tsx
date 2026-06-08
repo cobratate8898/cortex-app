@@ -41,6 +41,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [pathname, router]);
 
   const logout = async () => {
+    // Clear local data as well for a clean slate
+    localStorage.removeItem('cortex_user_name');
     await signOut(auth);
     router.push('/login');
   };

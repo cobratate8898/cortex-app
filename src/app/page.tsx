@@ -15,17 +15,28 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/auth-context';
 import { db } from '@/lib/firebase';
 import { collection, query, where, orderBy, limit, onSnapshot, getDocs } from 'firebase/firestore';
+import { useRouter } from 'next/navigation';
 
 export default function Dashboard() {
   const [mounted, setMounted] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
   const [moodData, setMoodData] = useState<any[]>([]);
   const [habitStats, setHabitStats] = useState({ done: 0, total: 2 });
+  const [displayName, setDisplayName] = useState<string>('');
   const { user } = useAuth();
+  const router = useRouter();
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    
+    // Check for local name onboarding
+    const localName = localStorage.getItem('cortex_user_name');
+    if (!localName) {
+      router.push('/onboarding');
+    } else {
+      setDisplayName(localName);
+    }
+  }, [router]);
 
   useEffect(() => {
     if (!user) return;
@@ -97,7 +108,9 @@ export default function Dashboard() {
 
         <div className="space-y-6 max-w-2xl mx-auto">
           <div className="space-y-1">
-            <h2 className="text-3xl font-headline font-semibold">Evening, {user?.displayName?.split(' ')[0] || 'Explorer'}</h2>
+            <h2 className="text-3xl font-headline font-semibold">
+              {displayName ? `Evening, ${displayName}` : 'Welcome'}
+            </h2>
             <p className="text-muted-foreground text-sm">Your neural connectivity is peaking today.</p>
           </div>
 
