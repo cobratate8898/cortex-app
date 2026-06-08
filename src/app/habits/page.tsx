@@ -1,27 +1,83 @@
+
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Flame, Calendar, Trophy, ChevronRight } from 'lucide-react';
-import { Progress } from '@/components/ui/progress';
+import { Plus, Flame, Calendar, Trophy, ChevronRight, Loader2 } from 'lucide-react';
+import { db } from '@/lib/firebase';
+import { useAuth } from '@/context/auth-context';
+import { collection, query, where, getDocs, setDoc, doc, Timestamp, onSnapshot } from 'firebase/firestore';
+
+const DEFAULT_HABITS = [
+  { id: '1', label: 'Mindful Morning Breathing', category: 'Mental', target: 15 },
+  { id: '2', label: 'Reading Psychology Fact', category: 'Growth', target: 10 },
+  { id: '3', label: 'Daily Reflection Journal', category: 'Awareness', target: 30 },
+  { id: '4', label: 'Limit Screen Time (1h)', category: 'Focus', target: 7 },
+];
 
 export default function HabitsPage() {
-  const [habits, setHabits] = useState([
-    { id: 1, label: 'Mindful Morning Breathing', category: 'Mental', streak: 12, done: true, target: 15 },
-    { id: 2, label: 'Reading Psychology Fact', category: 'Growth', streak: 4, done: false, target: 10 },
-    { id: 3, label: 'Daily Reflection Journal', category: 'Awareness', streak: 7, done: true, target: 30 },
-    { id: 4, label: 'Limit Screen Time (1h)', category: 'Focus', streak: 0, done: false, target: 7 },
-  ]);
+  const { user } = useAuth();
+  const [habits, setHabits] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const toggleHabit = (id: number) => {
-    setHabits(habits.map(h => h.id === id ? { ...h, done: !h.done } : h));
+  useEffect(() => {
+    if (!user) return;
+
+    const today = new Date().toISOString().split('T')[0];
+    const habitsRef = collection(db, 'user_habits');
+    const q = query(habitsRef, where('userId', '==', user.uid));
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const userHabits = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+
+      const combined = DEFAULT_HABITS.map(def => {
+        const found = userHabits.find(uh => uh.id === def.id);
+        return {
+          ...def,
+          done: found ? found.lastDone === today : false,
+          streak: found ? found.streak || 0 : 0
+        };
+      });
+
+      setHabits(combined);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
+  const toggleHabit = async (habitId: string) => {
+    if (!user) return;
+    const today = new Date().toISOString().split('T')[0];
+    const habit = habits.find(h => h.id === habitId);
+    if (!habit) return;
+
+    const habitRef = doc(db, 'user_habits', habitId);
+    
+    // Toggle logic
+    const isNowDone = !habit.done;
+    await setDoc(habitRef, {
+      userId: user.uid,
+      lastDone: isNowDone ? today : '',
+      streak: isNowDone ? habit.streak + 1 : Math.max(0, habit.streak - 1),
+      updatedAt: Timestamp.now()
+    }, { merge: true });
   };
 
+  if (loading) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <Loader2 className="w-8 h-8 animate-spin text-primary" />
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-background p-6 space-y-8">
+    <div className="min-h-screen bg-background p-6 space-y-8 pb-32">
       <header className="flex items-center justify-between pt-2">
         <div className="space-y-1">
           <h1 className="text-3xl font-headline font-semibold">Habit Engine</h1>
@@ -33,7 +89,6 @@ export default function HabitsPage() {
       </header>
 
       <div className="max-w-2xl mx-auto space-y-6">
-        {/* Weekly Progress Overview */}
         <Card className="glass-card border-none bg-gradient-to-br from-primary/10 to-transparent">
           <CardHeader className="pb-2">
             <CardTitle className="text-lg font-headline">Weekly Consistency</CardTitle>
@@ -41,9 +96,9 @@ export default function HabitsPage() {
           <CardContent className="space-y-4">
             <div className="flex justify-between items-center text-sm">
               <div className="flex gap-1">
-                {[...Array(7)].map((_, i) => (
+                {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, i) => (
                   <div key={i} className={`w-8 h-8 rounded-lg flex items-center justify-center border ${i < 4 ? 'bg-primary/20 border-primary/40 text-primary' : 'bg-white/5 border-white/5 text-muted-foreground'}`}>
-                    {['M', 'T', 'W', 'T', 'F', 'S', 'S'][i]}
+                    {day}
                   </div>
                 ))}
               </div>
@@ -55,11 +110,12 @@ export default function HabitsPage() {
           </CardContent>
         </Card>
 
-        {/* Habit List */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xl font-headline font-semibold">Today's Protocol</h3>
-            <Badge variant="secondary" className="bg-white/5 text-muted-foreground">{habits.filter(h => h.done).length} / {habits.length} Done</Badge>
+            <Badge variant="secondary" className="bg-white/5 text-muted-foreground">
+              {habits.filter(h => h.done).length} / {habits.length} Done
+            </Badge>
           </div>
 
           <div className="space-y-3">
@@ -94,7 +150,6 @@ export default function HabitsPage() {
           </div>
         </div>
 
-        {/* Motivation Card */}
         <Card className="border-accent/20 bg-accent/5">
           <CardContent className="p-4 flex items-center gap-3">
             <Calendar className="w-8 h-8 text-accent shrink-0" />

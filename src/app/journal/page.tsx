@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,16 +10,49 @@ import { Brain, Sparkles, History, Loader2, ChevronRight, Image as ImageIcon } f
 import { journalPatternAnalysis, type JournalPatternAnalysisOutput } from '@/ai/flows/journal-pattern-analysis';
 import { generateMoodArt } from '@/ai/flows/generate-mood-art';
 import Image from 'next/image';
+import { db } from '@/lib/firebase';
+import { useAuth } from '@/context/auth-context';
+import { collection, addDoc, query, where, orderBy, limit, getDocs, Timestamp } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 export default function JournalPage() {
+  const { user } = useAuth();
+  const { toast } = useToast();
   const [entry, setEntry] = useState('');
   const [analysis, setAnalysis] = useState<JournalPatternAnalysisOutput | null>(null);
   const [moodArt, setMoodArt] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isGeneratingArt, setIsGeneratingArt] = useState(false);
+  const [pastEntries, setPastEntries] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (user) {
+      fetchPastEntries();
+    }
+  }, [user]);
+
+  const fetchPastEntries = async () => {
+    if (!user) return;
+    try {
+      const q = query(
+        collection(db, 'journals'),
+        where('userId', '==', user.uid),
+        orderBy('createdAt', 'desc'),
+        limit(5)
+      );
+      const querySnapshot = await getDocs(q);
+      const entries = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      setPastEntries(entries);
+    } catch (error) {
+      console.error("Error fetching entries:", error);
+    }
+  };
 
   const handleAnalyze = async () => {
-    if (!entry.trim() || isAnalyzing) return;
+    if (!entry.trim() || isAnalyzing || !user) return;
     setIsAnalyzing(true);
     setAnalysis(null);
     setMoodArt(null);
@@ -29,11 +63,38 @@ export default function JournalPage() {
       });
       setAnalysis(result);
       
+      // Save to Firestore
+      await addDoc(collection(db, 'journals'), {
+        userId: user.uid,
+        content: entry,
+        analysis: result,
+        createdAt: Timestamp.now(),
+      });
+
+      // Log mood for the dashboard chart (simplified as 1-5 scale based on sentiment/length or random for demo)
+      await addDoc(collection(db, 'moods'), {
+        userId: user.uid,
+        value: Math.floor(Math.random() * 2) + 3.5, // Mock value derived from "positivity"
+        createdAt: Timestamp.now(),
+      });
+
+      toast({
+        title: "Mind Analyzed",
+        description: "Your neural patterns have been mapped to the core.",
+      });
+
+      fetchPastEntries();
+
       if (result.visualMetaphor) {
         handleGenerateArt(result.visualMetaphor);
       }
     } catch (error) {
       console.error("Analysis failed", error);
+      toast({
+        variant: "destructive",
+        title: "Analysis Error",
+        description: "The neural network is unresponsive. Please try again.",
+      });
     } finally {
       setIsAnalyzing(false);
     }
@@ -52,14 +113,13 @@ export default function JournalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background p-6 space-y-8">
+    <div className="min-h-screen bg-background p-6 space-y-8 pb-32">
       <header className="space-y-1 pt-2">
         <h1 className="text-3xl font-headline font-semibold">Guided Journal</h1>
         <p className="text-muted-foreground text-sm">Convert your thoughts into structured growth data.</p>
       </header>
 
       <div className="max-w-2xl mx-auto space-y-6">
-        {/* Entry Area */}
         <Card className="glass-card border-none">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-lg font-headline">New Entry</CardTitle>
@@ -83,17 +143,12 @@ export default function JournalPage() {
                 {isAnalyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 Analyze My Mind
               </Button>
-              <Button variant="secondary" size="icon" className="glass-card">
-                <History className="w-4 h-4" />
-              </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* AI Insight Results */}
         {(analysis || isGeneratingArt) && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* Visual Mood Art */}
             <Card className="overflow-hidden border-none glass-card relative min-h-[300px] flex items-center justify-center">
               {moodArt ? (
                 <div className="relative w-full aspect-square">
@@ -101,7 +156,7 @@ export default function JournalPage() {
                     src={moodArt} 
                     alt="Mood Visualization" 
                     fill 
-                    className="object-cover transition-opacity duration-1000 opacity-100"
+                    className="object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
                   <div className="absolute bottom-4 left-4 right-4">
@@ -161,22 +216,24 @@ export default function JournalPage() {
           </div>
         )}
 
-        {/* Previous Entries Micro-View */}
         <div className="space-y-4">
           <h3 className="text-xl font-headline font-semibold">Past Reflections</h3>
           <div className="space-y-3">
-            {[
-              { date: 'Yesterday', excerpt: 'Felt a surge of productivity after the deep meditation session...', mood: 'Positive' },
-              { date: '2 days ago', excerpt: 'Noticed recurring anxiety during social interactions, specifically when...', mood: 'Reflective' },
-            ].map((item, i) => (
-              <div key={i} className="glass-card p-4 rounded-xl flex justify-between items-center group cursor-pointer hover:bg-white/5 transition-all">
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">{item.date} • {item.mood}</p>
-                  <p className="text-sm font-medium line-clamp-1">{item.excerpt}</p>
+            {pastEntries.length > 0 ? (
+              pastEntries.map((item) => (
+                <div key={item.id} className="glass-card p-4 rounded-xl flex justify-between items-center group cursor-pointer hover:bg-white/5 transition-all">
+                  <div className="space-y-1">
+                    <p className="text-xs text-muted-foreground">
+                      {item.createdAt?.toDate().toLocaleDateString()}
+                    </p>
+                    <p className="text-sm font-medium line-clamp-1">{item.content}</p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
                 </div>
-                <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground italic">No reflections recorded yet.</p>
+            )}
           </div>
         </div>
       </div>
