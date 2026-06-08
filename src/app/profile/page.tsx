@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -6,8 +7,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Trophy, Flame, Target, Settings, LogOut, Award } from 'lucide-react';
+import { useAuth } from '@/context/auth-context';
 
 export default function ProfilePage() {
+  const { user, logout } = useAuth();
+
   return (
     <div className="min-h-screen bg-background p-6 space-y-8">
       <header className="flex items-center justify-between pt-2">
@@ -22,16 +26,18 @@ export default function ProfilePage() {
         <div className="flex flex-col items-center space-y-4">
           <div className="relative">
             <Avatar className="w-24 h-24 border-2 border-primary ring-4 ring-primary/10">
-              <AvatarImage src="https://picsum.photos/seed/42/200/200" />
-              <AvatarFallback className="bg-primary/20 text-primary text-xl font-bold">AL</AvatarFallback>
+              <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/42/200/200"} />
+              <AvatarFallback className="bg-primary/20 text-primary text-xl font-bold">
+                {user?.displayName?.split(' ').map(n => n[0]).join('') || 'AL'}
+              </AvatarFallback>
             </Avatar>
             <div className="absolute -bottom-1 -right-1 bg-accent text-accent-foreground px-2 py-0.5 rounded-full text-[10px] font-bold shadow-lg">
               LVL 24
             </div>
           </div>
           <div className="text-center">
-            <h2 className="text-2xl font-headline font-bold">Alex Luvigne</h2>
-            <p className="text-sm text-muted-foreground">Neural Architect • Member since Oct 2023</p>
+            <h2 className="text-2xl font-headline font-bold">{user?.displayName || 'Neural Architect'}</h2>
+            <p className="text-sm text-muted-foreground">{user?.email}</p>
           </div>
           <div className="flex gap-4">
             <div className="flex flex-col items-center">
@@ -89,7 +95,11 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <Button variant="outline" className="w-full border-white/5 bg-white/5 text-destructive hover:bg-destructive/10 hover:text-destructive">
+        <Button 
+          variant="outline" 
+          className="w-full border-white/5 bg-white/5 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          onClick={logout}
+        >
           <LogOut className="w-4 h-4 mr-2" /> Log Out
         </Button>
       </div>

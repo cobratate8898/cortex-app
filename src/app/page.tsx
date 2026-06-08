@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from 'react';
@@ -6,11 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Brain, Flame, Target, Star, ChevronRight, TrendingUp, BookOpen } from "lucide-react";
 import Link from 'next/link';
 import { SplashScreen } from '@/components/splash-screen';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/context/auth-context';
 
 const moodData = [
   { day: 'Mon', value: 3 },
@@ -25,6 +27,7 @@ const moodData = [
 export default function Dashboard() {
   const [mounted, setMounted] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
     setMounted(true);
@@ -55,7 +58,7 @@ export default function Dashboard() {
         <div className="space-y-6 max-w-2xl mx-auto">
           {/* Welcome Section */}
           <div className="space-y-1">
-            <h2 className="text-3xl font-headline font-semibold">Evening, Alex</h2>
+            <h2 className="text-3xl font-headline font-semibold">Evening, {user?.displayName?.split(' ')[0] || 'Explorer'}</h2>
             <p className="text-muted-foreground text-sm">Your neural connectivity is peaking today.</p>
           </div>
 
