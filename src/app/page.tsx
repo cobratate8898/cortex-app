@@ -8,8 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
-import { Brain, Flame, Target, Star, ChevronRight, TrendingUp } from 'lucide-react';
-
+import { Brain, Flame, Target, Star, ChevronRight, TrendingUp, BookOpen } from "lucide-react";
 const moodData = [
   { day: 'Mon', value: 3 },
   { day: 'Tue', value: 4 },
