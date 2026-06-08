@@ -17,8 +17,8 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 glass-card border-t border-white/5 md:hidden">
-      <div className="flex items-center justify-around h-20 px-4">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 glass-card border-t border-white/5 md:hidden safe-area-bottom">
+      <div className="flex items-center justify-around h-20 px-4 max-w-md mx-auto">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
@@ -43,6 +43,8 @@ export function BottomNav() {
           );
         })}
       </div>
+      {/* Safe area spacer for modern mobile browsers */}
+      <div className="h-[env(safe-area-inset-bottom)] w-full" />
     </nav>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { BottomNav } from '@/components/bottom-nav';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -39,7 +38,7 @@ const assessments = [
 
 export default function AssessmentsPage() {
   return (
-    <div className="min-h-screen bg-background p-6 space-y-8 pb-32">
+    <div className="min-h-screen bg-background p-6 space-y-8">
       <header className="space-y-1 pt-2">
         <h1 className="text-3xl font-headline font-semibold">Wellness Hub</h1>
         <p className="text-muted-foreground text-sm">Data-driven self-awareness assessments.</p>
@@ -117,8 +116,6 @@ export default function AssessmentsPage() {
           </div>
         </div>
       </div>
-
-      <BottomNav />
     </div>
   );
 }

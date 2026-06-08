@@ -1,16 +1,15 @@
 "use client";
 
-import { BottomNav } from '@/components/bottom-nav';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Trophy, Flame, Target, Settings, LogOut, ChevronRight, Award } from 'lucide-react';
+import { Trophy, Flame, Target, Settings, LogOut, Award } from 'lucide-react';
 
 export default function ProfilePage() {
   return (
-    <div className="min-h-screen bg-background p-6 space-y-8 pb-32">
+    <div className="min-h-screen bg-background p-6 space-y-8">
       <header className="flex items-center justify-between pt-2">
         <h1 className="text-3xl font-headline font-semibold">Neural Core</h1>
         <Button variant="ghost" size="icon" className="glass-card">
@@ -94,8 +93,6 @@ export default function ProfilePage() {
           <LogOut className="w-4 h-4 mr-2" /> Log Out
         </Button>
       </div>
-
-      <BottomNav />
     </div>
   );
 }

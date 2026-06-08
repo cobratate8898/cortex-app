@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from 'react';
-import { BottomNav } from '@/components/bottom-nav';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -30,7 +29,6 @@ export default function JournalPage() {
       });
       setAnalysis(result);
       
-      // Start generating art in parallel if we have a metaphor
       if (result.visualMetaphor) {
         handleGenerateArt(result.visualMetaphor);
       }
@@ -54,7 +52,7 @@ export default function JournalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background p-6 space-y-8 pb-32">
+    <div className="min-h-screen bg-background p-6 space-y-8">
       <header className="space-y-1 pt-2">
         <h1 className="text-3xl font-headline font-semibold">Guided Journal</h1>
         <p className="text-muted-foreground text-sm">Convert your thoughts into structured growth data.</p>
@@ -182,8 +180,6 @@ export default function JournalPage() {
           </div>
         </div>
       </div>
-
-      <BottomNav />
     </div>
   );
 }

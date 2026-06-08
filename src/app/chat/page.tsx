@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
-import { BottomNav } from '@/components/bottom-nav';
 import { NeuralLogo } from '@/components/neural-logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -51,7 +50,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-background text-foreground overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-80px)] md:h-screen bg-background text-foreground overflow-hidden">
       {/* Sticky Header */}
       <header className="p-4 glass-card border-b border-white/5 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -143,8 +142,6 @@ export default function ChatPage() {
           </Button>
         </div>
       </footer>
-
-      <BottomNav />
     </div>
   );
 }

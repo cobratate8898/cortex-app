@@ -1,8 +1,6 @@
-
 "use client";
 
 import { useEffect, useState } from 'react';
-import { BottomNav } from '@/components/bottom-nav';
 import { NeuralLogo } from '@/components/neural-logo';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +10,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { Brain, Flame, Target, Star, ChevronRight, TrendingUp, BookOpen } from "lucide-react";
 import Link from 'next/link';
 import { SplashScreen } from '@/components/splash-screen';
+import { cn } from '@/lib/utils';
 
 const moodData = [
   { day: 'Mon', value: 3 },
@@ -29,8 +28,6 @@ export default function Dashboard() {
 
   useEffect(() => {
     setMounted(true);
-    // Splash screen timing is handled internally by the component, 
-    // but we can also manage persistent state here if needed.
   }, []);
 
   if (!mounted) return null;
@@ -188,11 +185,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         </div>
-        
-        <BottomNav />
       </div>
     </>
   );
 }
-
-import { cn } from '@/lib/utils';

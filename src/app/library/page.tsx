@@ -1,10 +1,9 @@
 "use client";
 
-import { BottomNav } from '@/components/bottom-nav';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Brain, Lightbulb, Zap, BookOpen, Quote, Bookmark } from 'lucide-react';
+import { Brain, Lightbulb, Zap, BookOpen, Bookmark } from 'lucide-react';
 
 const factCards = [
   {
@@ -32,7 +31,7 @@ const factCards = [
 
 export default function LibraryPage() {
   return (
-    <div className="min-h-screen bg-background p-6 space-y-8 pb-32">
+    <div className="min-h-screen bg-background p-6 space-y-8">
       <header className="space-y-1 pt-2">
         <h1 className="text-3xl font-headline font-semibold">Knowledge Core</h1>
         <p className="text-muted-foreground text-sm">Daily psychology micro-bytes and growth theories.</p>
@@ -95,8 +94,6 @@ export default function LibraryPage() {
           </TabsContent>
         </Tabs>
       </div>
-
-      <BottomNav />
     </div>
   );
 }

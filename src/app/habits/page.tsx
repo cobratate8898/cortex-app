@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from 'react';
-import { BottomNav } from '@/components/bottom-nav';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -22,7 +21,7 @@ export default function HabitsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background p-6 space-y-8 pb-32">
+    <div className="min-h-screen bg-background p-6 space-y-8">
       <header className="flex items-center justify-between pt-2">
         <div className="space-y-1">
           <h1 className="text-3xl font-headline font-semibold">Habit Engine</h1>
@@ -109,8 +108,6 @@ export default function HabitsPage() {
           </CardContent>
         </Card>
       </div>
-
-      <BottomNav />
     </div>
   );
 }
