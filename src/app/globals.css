@@ -52,12 +52,18 @@
 @layer base {
   * {
     @apply border-border;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-background text-foreground font-body;
+    @apply bg-background text-foreground font-body select-none;
+    /* Prevent bounce on mobile */
+    overscroll-behavior-y: none;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline;
+  }
+  input, textarea {
+    @apply select-text;
   }
 }
 
@@ -70,6 +76,9 @@
   }
   .accent-glow {
     @apply shadow-[0_0_20px_rgba(0,229,255,0.2)];
+  }
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
 
