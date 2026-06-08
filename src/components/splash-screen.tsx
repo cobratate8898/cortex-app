@@ -52,7 +52,7 @@ export function SplashScreen({ onComplete }: { onComplete?: () => void }) {
         </p>
         <div className="h-px w-8 bg-border/40 my-1" />
         <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground/80 font-bold">
-          Created by Kartik Tomar
+          Created by Kartik
         </p>
       </footer>
     </div>
