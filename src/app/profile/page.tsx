@@ -1,16 +1,22 @@
 
 "use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { useEffect, useState } from 'react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Trophy, Flame, Target, Settings, LogOut, Award } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 
 export default function ProfilePage() {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
+  const [name, setName] = useState<string>('Neural Architect');
+
+  useEffect(() => {
+    const savedName = localStorage.getItem('cortex_user_name');
+    if (savedName) setName(savedName);
+  }, []);
 
   return (
     <div className="min-h-screen bg-background p-6 space-y-8">
@@ -26,9 +32,8 @@ export default function ProfilePage() {
         <div className="flex flex-col items-center space-y-4">
           <div className="relative">
             <Avatar className="w-24 h-24 border-2 border-primary ring-4 ring-primary/10">
-              <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/42/200/200"} />
               <AvatarFallback className="bg-primary/20 text-primary text-xl font-bold">
-                {user?.displayName?.split(' ').map(n => n[0]).join('') || 'AL'}
+                {name.split(' ').map(n => n[0]).join('') || 'NA'}
               </AvatarFallback>
             </Avatar>
             <div className="absolute -bottom-1 -right-1 bg-accent text-accent-foreground px-2 py-0.5 rounded-full text-[10px] font-bold shadow-lg">
@@ -36,8 +41,8 @@ export default function ProfilePage() {
             </div>
           </div>
           <div className="text-center">
-            <h2 className="text-2xl font-headline font-bold">{user?.displayName || 'Neural Architect'}</h2>
-            <p className="text-sm text-muted-foreground">{user?.email}</p>
+            <h2 className="text-2xl font-headline font-bold">{name}</h2>
+            <p className="text-xs text-muted-foreground uppercase tracking-widest">Local Identity Mode</p>
           </div>
           <div className="flex gap-4">
             <div className="flex flex-col items-center">
@@ -97,10 +102,10 @@ export default function ProfilePage() {
 
         <Button 
           variant="outline" 
-          className="w-full border-white/5 bg-white/5 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          className="w-full border-white/5 bg-white/5 text-muted-foreground hover:bg-white/10"
           onClick={logout}
         >
-          <LogOut className="w-4 h-4 mr-2" /> Log Out
+          <LogOut className="w-4 h-4 mr-2" /> Reset Local Identity
         </Button>
       </div>
     </div>

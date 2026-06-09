@@ -25,26 +25,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
 
   useEffect(() => {
+    // We keep the listener to handle any existing sessions, 
+    // but we remove the mandatory redirect to /login.
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
       setLoading(false);
-      
-      // Basic route protection
-      if (!user && pathname !== '/login') {
-        router.push('/login');
-      } else if (user && pathname === '/login') {
-        router.push('/');
-      }
     });
 
     return () => unsubscribe();
-  }, [pathname, router]);
+  }, []);
 
   const logout = async () => {
-    // Clear local data as well for a clean slate
     localStorage.removeItem('cortex_user_name');
     await signOut(auth);
-    router.push('/login');
+    router.push('/onboarding');
   };
 
   return (

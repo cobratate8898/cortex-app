@@ -7,21 +7,21 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Brain, Flame, Target, Star, ChevronRight, TrendingUp, BookOpen, Loader2 } from "lucide-react";
+import { AreaChart, Area, XAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { Brain, Flame, Target, Star, ChevronRight, TrendingUp, Loader2 } from "lucide-react";
 import Link from 'next/link';
 import { SplashScreen } from '@/components/splash-screen';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/auth-context';
 import { db } from '@/lib/firebase';
-import { collection, query, where, orderBy, limit, onSnapshot, getDocs } from 'firebase/firestore';
+import { collection, query, where, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 
 export default function Dashboard() {
   const [mounted, setMounted] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
   const [moodData, setMoodData] = useState<any[]>([]);
-  const [habitStats, setHabitStats] = useState({ done: 0, total: 2 });
+  const [habitStats, setHabitStats] = useState({ done: 0, total: 4 });
   const [displayName, setDisplayName] = useState<string>('');
   const { user } = useAuth();
   const router = useRouter();
@@ -39,9 +39,20 @@ export default function Dashboard() {
   }, [router]);
 
   useEffect(() => {
-    if (!user) return;
+    // We only attempt to sync if a user is logged in, 
+    // but the app remains usable if auth is removed/skipped.
+    if (!user) {
+      // Mock data for display when not signed in
+      setMoodData([
+        { day: 'Mon', value: 3 },
+        { day: 'Tue', value: 3.5 },
+        { day: 'Wed', value: 3.2 },
+        { day: 'Thu', value: 4.1 },
+        { day: 'Fri', value: 3.8 },
+      ]);
+      return;
+    }
 
-    // Fetch Moods for Chart
     const moodQuery = query(
       collection(db, 'moods'),
       where('userId', '==', user.uid),
@@ -58,24 +69,15 @@ export default function Dashboard() {
         };
       }).reverse();
       
-      if (data.length === 0) {
-        setMoodData([
-          { day: 'Mon', value: 3 },
-          { day: 'Tue', value: 3.5 },
-          { day: 'Wed', value: 3.2 },
-        ]);
-      } else {
-        setMoodData(data);
-      }
+      if (data.length > 0) setMoodData(data);
     });
 
-    // Fetch Habit Progress for the day
     const habitsQuery = query(collection(db, 'user_habits'), where('userId', '==', user.uid));
     const today = new Date().toISOString().split('T')[0];
     
     const unsubscribeHabits = onSnapshot(habitsQuery, (snapshot) => {
       const doneCount = snapshot.docs.filter(doc => doc.data().lastDone === today).length;
-      setHabitStats({ done: doneCount, total: snapshot.docs.length || 4 });
+      setHabitStats({ done: doneCount, total: Math.max(snapshot.docs.length, 4) });
     });
 
     return () => {
@@ -101,7 +103,7 @@ export default function Dashboard() {
           </div>
           <div className="flex items-center gap-4">
             <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 gap-1 px-3 py-1">
-              <Flame className="w-3.5 h-3.5 fill-primary" /> 7 Day Streak
+              <Flame className="w-3.5 h-3.5 fill-primary" /> Active Journey
             </Badge>
           </div>
         </header>
@@ -148,7 +150,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-lg font-headline">Emotional Resonance</CardTitle>
-                  <CardDescription className="text-xs">Your mood fluctuations over the last 7 entries</CardDescription>
+                  <CardDescription className="text-xs">Your mood fluctuations over the last entries</CardDescription>
                 </div>
                 <Button variant="ghost" size="icon" className="text-muted-foreground">
                   <ChevronRight className="w-4 h-4" />
@@ -165,12 +167,9 @@ export default function Dashboard() {
                         <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
-                    <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                     <XAxis 
                       dataKey="day" 
-                      axisLine={false} 
-                      tickLine={false} 
-                      tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} 
+                      hide
                     />
                     <Tooltip 
                       contentStyle={{ 
@@ -226,20 +225,6 @@ export default function Dashboard() {
               ))}
             </div>
           </div>
-
-          <Card className="bg-primary/10 border-dashed border-primary/30">
-            <CardContent className="p-5 flex gap-4">
-              <div className="flex-shrink-0 bg-primary/20 w-10 h-10 rounded-full flex items-center justify-center">
-                <Brain className="w-5 h-5 text-primary" />
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm font-semibold text-primary">Micro-Content: The Zeigarnik Effect</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Interrupted tasks are better remembered than completed ones. Use this to your advantage by planning your next step before finishing a session.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
     </>
