@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -6,7 +7,7 @@ import { Brain, MessageSquare, BookOpen, BarChart3, Settings } from 'lucide-reac
 import { cn } from '@/lib/utils';
 
 const navItems = [
-  { icon: BarChart3, label: 'Growth', href: '/' },
+  { icon: BarChart3, label: 'Growth', href: '/dashboard' },
   { icon: MessageSquare, label: 'Chat', href: '/chat' },
   { icon: BookOpen, label: 'Journal', href: '/journal' },
   { icon: Brain, label: 'Assess', href: '/assessments' },

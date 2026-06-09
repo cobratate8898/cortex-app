@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
@@ -6,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Send, ArrowLeft, MoreHorizontal, Sparkles, AlertCircle } from 'lucide-react';
+import { Send, ArrowLeft, MoreHorizontal, Sparkles } from 'lucide-react';
 import { aiCompanionInsight } from '@/ai/flows/ai-companion-insight';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
@@ -59,7 +60,6 @@ export default function ChatPage() {
         title: "Connection Issue",
         description: "Cortex is having trouble reaching the neural core. Please try again.",
       });
-      // Optionally remove the user's last message or leave it for retry
     } finally {
       setIsLoading(false);
     }
@@ -70,7 +70,7 @@ export default function ChatPage() {
       {/* Sticky Header */}
       <header className="p-4 glass-card border-b border-white/5 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
-          <Link href="/">
+          <Link href="/dashboard">
             <Button variant="ghost" size="icon" className="md:hidden">
               <ArrowLeft className="w-5 h-5" />
             </Button>

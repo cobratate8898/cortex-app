@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { NeuralLogo } from '@/components/neural-logo';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,14 @@ export default function OnboardingPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
 
+  useEffect(() => {
+    // Check if already onboarded
+    const localName = localStorage.getItem('cortex_user_name');
+    if (localName) {
+      router.replace('/dashboard');
+    }
+  }, [router]);
+
   const handleContinue = () => {
     if (!name.trim()) return;
     setIsSubmitting(true);
@@ -21,9 +29,9 @@ export default function OnboardingPage() {
     // Save locally
     localStorage.setItem('cortex_user_name', name.trim());
     
-    // Smooth transition
+    // Smooth transition to dashboard
     setTimeout(() => {
-      router.push('/');
+      router.push('/dashboard');
     }, 800);
   };
 
